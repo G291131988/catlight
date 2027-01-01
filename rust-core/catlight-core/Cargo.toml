@@ -1,0 +1,18 @@
+[package]
+name = "catlight_core"
+version = "0.1.0"
+edition = "2021"
+description = "Clean-room Rust core for a screen fill-light camera app (color, split lighting, shutter timing, state)"
+license = "MIT"
+
+[lib]
+name = "catlight_core"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "catlight_demo"
+path = "src/main.rs"
+
+[profile.release]
+lto = true
+opt-level = 3

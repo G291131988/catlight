@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">猫补灯</string>
+    <string name="mode_full">全屏</string>
+    <string name="mode_gradient">上下渐变</string>
+    <string name="mode_split">上下分屏</string>
+    <string name="delay_fmt">延时 %1$d s</string>
+    <string name="burst_single">单拍</string>
+    <string name="burst_triple">三连拍</string>
+    <string name="ratio_fmt">比例 %1$s</string>
+    <string name="camera_front">前摄</string>
+    <string name="camera_back">后摄</string>
+    <string name="shutter">拍照</string>
+    <string name="saved">已保存到相册</string>
+    <string name="save_failed">保存失败</string>
+    <string name="perm_needed">需要相机权限才能拍照</string>
+    <string name="custom_color">自定义</string>
+    <string name="favorites">收藏</string>
+</resources>

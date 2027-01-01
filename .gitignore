@@ -1,0 +1,42 @@
+# 白名单模式：默认全部忽略，只放行 clean-room 源码
+*
+
+# Rust 核心与 JNI 桥
+!rust-core/
+rust-core/catlight-core/target/
+!rust-core/catlight-core/
+!rust-core/catlight-core/Cargo.toml
+!rust-core/catlight-core/Cargo.lock
+!rust-core/catlight-core/src/
+!rust-core/catlight-core/src/*.rs
+!rust-core/android-bridge/
+!rust-core/android-bridge/*.c
+!rust-core/android-bridge/*.kt
+
+# Android 壳工程（不含构建产物与调试 keystore）
+!android-app/
+!android-app/AndroidManifest.xml
+!android-app/build.sh
+!android-app/res/
+!android-app/res/**
+!android-app/src/
+!android-app/src/**
+android-app/build/
+android-app/*.apk
+android-app/*.idsig
+android-app/*.jks
+
+# 构建工具脚本（不含下载的 SDK/NDK/Zig 与中间产物）
+!tools/
+tools/**
+!tools/*.py
+
+# 文档与许可
+!README.md
+!LICENSE
+!.gitignore
+
+# 工作区与私有数据
+.workbuddy/
+*.miora
+latest.json
