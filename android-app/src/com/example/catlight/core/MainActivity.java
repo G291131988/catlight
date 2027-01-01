@@ -57,8 +57,9 @@ public class MainActivity extends Activity {
     private static final String[] RATIO_LABELS = {"1:1", "4:3", "16:9", "全屏"};
     // TODO: 换成你自己的仓库地址；更新清单放 {"latest":"x.y.z","apk":"https://..."}
     private static final String GITHUB_URL = "https://github.com/G291131988/catlight";
-    /** 更新清单多源回退：raw 在国内常不可达，依次尝试 CDN 镜像。 */
+    /** 更新清单多源回退：Release 固定 URL 发版即生效；raw/jsDelivr 兜底（jsDelivr 对分支有最长 12h 缓存）。 */
     private static final String[] UPDATE_URLS = {
+            "https://github.com/G291131988/catlight/releases/latest/download/latest.json",
             "https://raw.githubusercontent.com/G291131988/catlight/main/latest.json",
             "https://cdn.jsdelivr.net/gh/G291131988/catlight@main/latest.json",
             "https://fastly.jsdelivr.net/gh/G291131988/catlight@main/latest.json",
