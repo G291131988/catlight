@@ -57,8 +57,12 @@ public class MainActivity extends Activity {
     private static final String[] RATIO_LABELS = {"1:1", "4:3", "16:9", "全屏"};
     // TODO: 换成你自己的仓库地址；更新清单放 {"latest":"x.y.z","apk":"https://..."}
     private static final String GITHUB_URL = "https://github.com/G291131988/catlight";
-    private static final String UPDATE_URL =
-            "https://raw.githubusercontent.com/G291131988/catlight/main/latest.json";
+    /** 更新清单多源回退：raw 在国内常不可达，依次尝试 CDN 镜像。 */
+    private static final String[] UPDATE_URLS = {
+            "https://raw.githubusercontent.com/G291131988/catlight/main/latest.json",
+            "https://cdn.jsdelivr.net/gh/G291131988/catlight@main/latest.json",
+            "https://fastly.jsdelivr.net/gh/G291131988/catlight@main/latest.json",
+    };
 
     private final CatLightBridge core = CatLightBridge.INSTANCE;
 
@@ -892,10 +896,10 @@ public class MainActivity extends Activity {
         check.setTextSize(13);
         check.setOnClickListener(v -> checkUpdate(false));
         Button feedback = new Button(this);
-        feedback.setText("反馈问题");
+        feedback.setText("⭐ 去 GitHub 点 star");
         feedback.setAllCaps(false);
         feedback.setTextSize(13);
-        feedback.setOnClickListener(v -> openFeedback());
+        feedback.setOnClickListener(v -> openGitHub());
         LinearLayout.LayoutParams fbLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         fbLp.leftMargin = dp(12);
@@ -924,14 +928,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void openFeedback() {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_URL + "/issues")));
-        } catch (Exception e) {
-            Toast.makeText(this, "未找到可用的浏览器", Toast.LENGTH_SHORT).show();
-        }
-    }
-
     private String currentVersion() {
         try {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
@@ -941,7 +937,8 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * 检查更新：后台拉取 UPDATE_URL 的 JSON {"latest":"x.y.z","apk":"https://..."}。
+     * 检查更新：后台依次尝试 UPDATE_URLS 里的源（raw → jsDelivr → fastly.jsDelivr），
+     * 拉取 JSON {"latest":"x.y.z","apk":"https://..."}。
      * silent=true（启动时自动检查）时静默进行，只有发现新版本才提示。
      */
     private void checkUpdate(boolean silent) {
@@ -949,21 +946,30 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             String latest = null;
             String apk = null;
-            try {
-                java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
-                        new java.net.URL(UPDATE_URL).openConnection();
-                conn.setConnectTimeout(5000);
-                conn.setReadTimeout(5000);
-                try (java.io.BufferedReader r = new java.io.BufferedReader(
-                        new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"))) {
-                    StringBuilder sb = new StringBuilder();
-                    String line;
-                    while ((line = r.readLine()) != null) sb.append(line);
-                    org.json.JSONObject json = new org.json.JSONObject(sb.toString());
-                    latest = json.optString("latest", null);
-                    apk = json.optString("apk", null);
+            for (String url : UPDATE_URLS) {
+                try {
+                    long t0 = android.os.SystemClock.elapsedRealtime();
+                    java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
+                            new java.net.URL(url).openConnection();
+                    conn.setConnectTimeout(6000);
+                    conn.setReadTimeout(6000);
+                    try (java.io.BufferedReader r = new java.io.BufferedReader(
+                            new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"))) {
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = r.readLine()) != null) sb.append(line);
+                        org.json.JSONObject json = new org.json.JSONObject(sb.toString());
+                        latest = json.optString("latest", null);
+                        apk = json.optString("apk", null);
+                    }
+                    android.util.Log.i("CatLight", "update-check ok " + url
+                            + " latest=" + latest
+                            + " cost=" + (android.os.SystemClock.elapsedRealtime() - t0) + "ms");
+                    if (latest != null) break;
+                } catch (Exception e) {
+                    android.util.Log.w("CatLight", "update-check fail " + url + " : " + e);
                 }
-            } catch (Exception ignored) {}
+            }
             final String fLatest = latest;
             final String fApk = apk;
             handler.post(() -> {
